@@ -25,9 +25,12 @@ jobs:
 
       - name: Build plugin-sdk (plugin_sa)
         run: |
-          cd C:\plugin-sdk
-          .\tools\premake\premake5.exe vs2019
-          msbuild "plugin_sa\plugin_sa.vcxproj" /m /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
+          $script = Get-ChildItem -Path "C:\plugin-sdk" -Recurse -Filter "premake5.lua" | Select-Object -First 1
+          if (-not $script) { throw "premake5.lua not found in plugin-sdk!" }
+          & "C:\plugin-sdk\tools\premake\premake5.exe" --file="$($script.FullName)" vs2022
+          $sdkSln = Get-ChildItem -Path "C:\plugin-sdk" -Recurse -Filter "*sa*.sln" | Select-Object -First 1
+          if (-not $sdkSln) { $sdkSln = Get-ChildItem -Path "C:\plugin-sdk" -Recurse -Filter "*.sln" | Select-Object -First 1 }
+          msbuild "$($sdkSln.FullName)" /m /p:Configuration=Release /p:Platform=Win32
 
       - name: Generate Visual Studio project
         run: |
