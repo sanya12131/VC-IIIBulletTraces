@@ -20,18 +20,26 @@ jobs:
           gh repo clone DK22Pac/plugin-sdk C:\plugin-sdk -- --depth 1
           echo "PLUGIN_SDK_DIR=C:\plugin-sdk" >> $env:GITHUB_ENV
 
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build plugin-sdk (plugin_sa)
+        run: |
+          cd C:\plugin-sdk
+          .\tools\premake\premake5.exe vs2019
+          msbuild "plugin_sa\plugin_sa.vcxproj" /m /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
+
       - name: Generate Visual Studio project
         run: |
           .\premake5.exe vs2019
 
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
-
       - name: Build Release (Win32)
+        env:
+          CL: /I"C:\plugin-sdk\plugin_sa\game_sa\enums" /I"C:\plugin-sdk\shared\extensions"
+          LINK: /LIBPATH:"C:\plugin-sdk\output\lib"
         run: |
           $sln = Get-ChildItem -Recurse -Filter *.sln | Select-Object -First 1
           if (-not $sln) { throw "No .sln file found!" }
-          Write-Host "Building: $($sln.FullName)"
           msbuild "$($sln.FullName)" /m /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
 
       - name: Upload ASI Artifact
