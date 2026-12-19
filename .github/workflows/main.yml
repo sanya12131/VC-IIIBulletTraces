@@ -1,0 +1,38 @@
+name: Build ASI
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Clone plugin-sdk
+        run: |
+          git clone --depth 1 https://github.com C:\plugin-sdk
+          echo "PLUGIN_SDK_DIR=C:\plugin-sdk" >> $env:GITHUB_ENV
+
+      - name: Generate Visual Studio project
+        run: |
+          .\premake5.exe vs2022
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Release (Win32)
+        run: |
+          msbuild /m /p:Configuration=Release /p:Platform=Win32
+
+      - name: Upload ASI Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VC-IIIBulletTraces-ASI
+          path: |
+            **/*.asi
+            !**/plugin-sdk/**
