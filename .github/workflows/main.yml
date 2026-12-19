@@ -22,14 +22,14 @@ jobs:
 
       - name: Generate Visual Studio project
         run: |
-          .\premake5.exe vs2022
+          .\premake5.exe vs2019
 
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
       - name: Build Release (Win32)
         run: |
-          msbuild /m /p:Configuration=Release /p:Platform=Win32
+          msbuild /m /p:Configuration=Release /p:Platform=Win32 /p:PlatformToolset=v143
 
       - name: Upload ASI Artifact
         uses: actions/upload-artifact@v4
