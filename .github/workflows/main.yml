@@ -14,8 +14,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Clone plugin-sdk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git clone --depth 1 https://github.com C:\plugin-sdk
+          gh repo clone DK22Pac/plugin-sdk C:\plugin-sdk -- --depth 1
           echo "PLUGIN_SDK_DIR=C:\plugin-sdk" >> $env:GITHUB_ENV
 
       - name: Generate Visual Studio project
